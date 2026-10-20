@@ -22,7 +22,7 @@ export default function HytteKort({ hytte }: { hytte: Hytte }) {
           <p className="line-clamp-2 text-tekst-dempet">{hytte.beskrivelse}</p>
           <div className="mt-4 flex items-center justify-between text-sm">
             <span className="text-tekst-dempet">
-              {hytte.sengeplasser} senger · {hytte.hoydeMeter} moh.
+              {hytte.sengeplasser} senger · {hytte.prisPerNatt} kr per natt
             </span>
             <span className="font-semibold text-skog-600">Se mer →</span>
           </div>

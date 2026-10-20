@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "./AuthProvider";
+import { useBestilling } from "./BestillingProvider";
 
 const lenker = [
   { href: "/", tekst: "Hjem" },
   { href: "/hytter", tekst: "Hytter" },
+  { href: "/bestill", tekst: "Bestill" },
   { href: "/om", tekst: "Om oss" },
   { href: "/faq", tekst: "FAQ" },
 ];
@@ -14,6 +16,7 @@ const lenker = [
 export default function Navbar() {
   const pathname = usePathname();
   const { bruker, loggUt } = useAuth();
+  const { reservasjoner } = useBestilling();
 
   return (
     <header className="sticky top-0 z-50 border-b border-skog-100 bg-white/90 backdrop-blur">
@@ -43,6 +46,11 @@ export default function Navbar() {
                   }`}
                 >
                   {lenke.tekst}
+                  {lenke.href === "/bestill" && reservasjoner.length > 0 && (
+                    <span className="ml-1.5 rounded-full bg-skog-600 px-2 py-0.5 text-xs font-semibold text-white">
+                      {reservasjoner.length}
+                    </span>
+                  )}
                 </Link>
               </li>
             );

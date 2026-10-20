@@ -11,6 +11,8 @@ export type Hytte = {
   sted: string;
   beskrivelse: string;
   sengeplasser: number;
+  // Pris per person per natt
+  prisPerNatt: number;
   hoydeMeter: number;
   fasiliteter: string[];
   koordinater: Koordinater;

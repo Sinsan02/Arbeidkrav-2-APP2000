@@ -29,6 +29,7 @@ export default async function HyttePage({ params }: Props) {
 
   const fakta = [
     { etikett: "Sengeplasser", verdi: `${hytte.sengeplasser}` },
+    { etikett: "Pris per person per natt", verdi: `${hytte.prisPerNatt} kr` },
     { etikett: "Høyde", verdi: `${hytte.hoydeMeter} moh.` },
     {
       etikett: "Koordinater",
@@ -54,7 +55,11 @@ export default async function HyttePage({ params }: Props) {
 
       <p className="ingress mt-6">{hytte.beskrivelse}</p>
 
-      <dl className="mt-8 grid gap-4 sm:grid-cols-3">
+      <Link href={`/bestill?hytte=${hytte.slug}`} className="knapp mt-6">
+        Bestill denne hytta
+      </Link>
+
+      <dl className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {fakta.map((f) => (
           <div key={f.etikett} className="kort bg-skog-50/50 p-5">
             <dt className="text-sm text-tekst-dempet">{f.etikett}</dt>
