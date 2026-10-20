@@ -1,26 +1,68 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+  Felles tema for Tur-appen
+  - Hvit bakgrunn
+  - "skog"-palett med grønntoner til detaljer
+  - Mørk grønngrå tekst (lesbar og varmere enn ren svart)
+*/
+@theme {
+  --color-skog-50: #f0f7f2;
+  --color-skog-100: #dcede1;
+  --color-skog-200: #bbdbc6;
+  --color-skog-300: #8fc2a2;
+  --color-skog-400: #5fa37b;
+  --color-skog-500: #3e875e;
+  --color-skog-600: #2d6c4a;
+  --color-skog-700: #25573d;
+  --color-skog-800: #1f4633;
+  --color-skog-900: #1a3a2b;
+  --color-skog-950: #0d2118;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-tekst: #1c2b22;
+  --color-tekst-dempet: #52645a;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  @apply bg-white font-sans text-tekst;
+}
+
+/* Gjenbrukbare klasser */
+@utility side {
+  @apply mx-auto w-full max-w-6xl px-6 py-12;
+}
+
+@utility tittel {
+  @apply text-3xl font-bold tracking-tight text-skog-900 sm:text-4xl;
+}
+
+@utility undertittel {
+  @apply text-xl font-semibold text-skog-800;
+}
+
+@utility ingress {
+  @apply text-lg leading-relaxed text-tekst-dempet;
+}
+
+@utility kort {
+  @apply rounded-2xl border border-skog-100 bg-white shadow-sm;
+}
+
+@utility knapp {
+  @apply inline-flex items-center gap-2 rounded-full bg-skog-600 px-5 py-2.5 font-semibold text-white transition hover:bg-skog-700;
+}
+
+@utility knapp-sekundar {
+  @apply inline-flex items-center gap-2 rounded-full border border-skog-300 bg-white px-5 py-2.5 font-semibold text-skog-700 transition hover:border-skog-500 hover:bg-skog-50;
+}
+
+@utility merkelapp {
+  @apply inline-block rounded-full bg-skog-100 px-3 py-1 text-sm font-medium text-skog-800;
+}
+
+@utility lenke {
+  @apply font-medium text-skog-600 underline-offset-4 hover:text-skog-800 hover:underline;
 }
