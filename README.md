@@ -39,7 +39,7 @@ npm run dev
 ```
 app/
 ├── components/   Gjenbrukbare komponenter (Navbar, Footer, HytteKort, Kart)
-├── data/         Hyttedata (hytter.ts)
+├── data/         Hyttedata (hytter.json) og typer (hytter.ts)
 ├── hytter/       Hytteoversikt og detaljsider ([slug])
 ├── om/           Om oss-side
 ├── faq/          FAQ-side
@@ -51,7 +51,7 @@ public/           Statiske filer
 
 ## Legge til en hytte
 
-Legg til et nytt objekt i `hytter`-listen i [app/data/hytter.ts](app/data/hytter.ts). Siden for hytta blir laget automatisk ut fra `slug`.
+Legg til et nytt objekt i [app/data/hytter.json](app/data/hytter.json). Typen `Hytte` i [app/data/hytter.ts](app/data/hytter.ts) viser hvilke felt hver hytte må ha. Siden for hytta blir laget automatisk ut fra `slug`.
 
 ## Kart
 
