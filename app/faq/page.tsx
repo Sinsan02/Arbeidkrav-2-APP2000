@@ -1,3 +1,9 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "FAQ – Tur-appen",
+};
+
 const sporsmal = [
   {
     sporsmal: "Hvordan finner jeg en hytte?",

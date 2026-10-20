@@ -4,7 +4,7 @@ import { hytter } from "./data/hytter";
 
 export default function Home() {
   return (
-    <>
+    <main>
       <section className="bg-gradient-to-b from-skog-50 to-white">
         <div className="side py-20 text-center">
           <span className="merkelapp">Velkommen ut på tur</span>
@@ -34,6 +34,6 @@ export default function Home() {
           ))}
         </div>
       </section>
-    </>
+    </main>
   );
 }
