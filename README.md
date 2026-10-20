@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tur-appen – Gruppe 3
 
-## Getting Started
+Arbeidskrav 2 i APP2000. Tur-appen er en nettside for å finne hytter i norsk natur, se hvilke fasiliteter de har og hvor de ligger.
 
-First, run the development server:
+Bygget med [Next.js](https://nextjs.org) (App Router), React, TypeScript og Tailwind CSS.
+
+## Kom i gang
+
+Krever [Node.js](https://nodejs.org) installert.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Åpne [http://localhost:3000](http://localhost:3000) i nettleseren.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Skript
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Kommando        | Beskrivelse                          |
+| --------------- | ------------------------------------ |
+| `npm run dev`   | Starter utviklingsserveren           |
+| `npm run build` | Bygger appen for produksjon          |
+| `npm run start` | Kjører produksjonsbygget             |
+| `npm run lint`  | Sjekker koden med ESLint             |
 
-## Learn More
+## Sider
 
-To learn more about Next.js, take a look at the following resources:
+| Rute             | Innhold                                   |
+| ---------------- | ----------------------------------------- |
+| `/`              | Forside med utvalgte hytter               |
+| `/hytter`        | Oversikt over alle hytter                 |
+| `/hytter/[slug]` | Detaljside for én hytte, med fakta og kart |
+| `/om`            | Om prosjektet og gruppen                  |
+| `/faq`           | Ofte stilte spørsmål                      |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Mappestruktur
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+app/
+├── components/   Gjenbrukbare komponenter (Navbar, Footer, HytteKort, Kart)
+├── data/         Hyttedata (hytter.ts)
+├── hytter/       Hytteoversikt og detaljsider ([slug])
+├── om/           Om oss-side
+├── faq/          FAQ-side
+├── globals.css   Felles tema og gjenbrukbare CSS-klasser
+├── layout.tsx    Felles oppsett med meny og bunntekst
+└── page.tsx      Forsiden
+public/           Statiske filer
+```
 
-## Deploy on Vercel
+## Legge til en hytte
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Legg til et nytt objekt i `hytter`-listen i [app/data/hytter.ts](app/data/hytter.ts). Siden for hytta blir laget automatisk ut fra `slug`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Kart
+
+`Kart`-komponenten er foreløpig en plassholder som viser koordinatene. Den kan byttes ut med et kart-API, for eksempel Leaflet eller Mapbox.
