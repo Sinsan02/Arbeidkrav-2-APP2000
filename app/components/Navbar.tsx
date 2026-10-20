@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAuth } from "./AuthProvider";
 
 const lenker = [
   { href: "/", tekst: "Hjem" },
@@ -12,6 +13,7 @@ const lenker = [
 
 export default function Navbar() {
   const pathname = usePathname();
+  const { bruker, loggUt } = useAuth();
 
   return (
     <header className="sticky top-0 z-50 border-b border-skog-100 bg-white/90 backdrop-blur">
@@ -46,6 +48,44 @@ export default function Navbar() {
             );
           })}
         </ul>
+        <div className="flex items-center gap-2">
+          {bruker ? (
+            <>
+              <Link
+                href="/favoritter"
+                className={`rounded-full px-4 py-2 text-sm font-medium transition ${
+                  pathname.startsWith("/favoritter")
+                    ? "bg-skog-100 text-skog-800"
+                    : "text-tekst-dempet hover:bg-skog-50 hover:text-skog-700"
+                }`}
+              >
+                ♥ Favoritter
+              </Link>
+              <span className="text-sm text-tekst-dempet">
+                Hei, <span className="font-semibold text-skog-800">{bruker.navn}</span>
+              </span>
+              <button
+                type="button"
+                onClick={loggUt}
+                className="rounded-full px-4 py-2 text-sm font-medium text-tekst-dempet transition hover:bg-skog-50 hover:text-skog-700"
+              >
+                Logg ut
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/logg-inn"
+                className="rounded-full px-4 py-2 text-sm font-medium text-tekst-dempet transition hover:bg-skog-50 hover:text-skog-700"
+              >
+                Logg inn
+              </Link>
+              <Link href="/registrer" className="knapp px-4 py-2 text-sm">
+                Registrer
+              </Link>
+            </>
+          )}
+        </div>
       </nav>
     </header>
   );

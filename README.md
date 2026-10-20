@@ -33,6 +33,9 @@ npm run dev
 | `/hytter/[slug]` | Detaljside for én hytte, med fakta og kart |
 | `/om`            | Om prosjektet og gruppen                  |
 | `/faq`           | Ofte stilte spørsmål                      |
+| `/registrer`     | Registrer ny bruker                       |
+| `/logg-inn`      | Logg inn med eksisterende bruker          |
+| `/favoritter`    | Innlogget brukers favoritthytter          |
 
 ## Mappestruktur
 
@@ -56,3 +59,9 @@ Legg til et nytt objekt i [app/data/hytter.json](app/data/hytter.json). Typen `H
 ## Kart
 
 `Kart`-komponenten er foreløpig en plassholder som viser koordinatene. Den kan byttes ut med et kart-API, for eksempel Leaflet eller Mapbox.
+
+## Innlogging
+
+Brukere og innloggingsstatus lagres bare i nettleseren (`localStorage`), via `AuthProvider` i [app/components/AuthProvider.tsx](app/components/AuthProvider.tsx). Passord lagres som SHA-256-hash. Komponenter henter innlogget bruker med `useAuth()`.
+
+Innloggede brukere kan lagre favoritthytter med hjerteknappen på hyttene. Favorittene lagres per bruker i `localStorage` via `useFavoritter()` i [app/components/useFavoritter.ts](app/components/useFavoritter.ts).

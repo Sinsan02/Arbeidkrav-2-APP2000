@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import FavorittKnapp from "../../components/FavorittKnapp";
 import Kart from "../../components/Kart";
 import { finnHytte, hytter } from "../../data/hytter";
 
@@ -41,7 +42,8 @@ export default async function HyttePage({ params }: Props) {
         ← Tilbake til alle hytter
       </Link>
 
-      <div className="mt-6 flex h-48 flex-col items-center justify-center gap-3 rounded-2xl bg-gradient-to-br from-skog-300 via-skog-500 to-skog-800 p-6 text-center">
+      <div className="relative mt-6 flex h-48 flex-col items-center justify-center gap-3 rounded-2xl bg-gradient-to-br from-skog-300 via-skog-500 to-skog-800 p-6 text-center">
+        <FavorittKnapp slug={hytte.slug} navn={hytte.navn} className="absolute top-4 right-4" />
         <span className="rounded-full bg-white/90 px-3 py-1 text-sm font-semibold text-skog-800">
           {hytte.sted}
         </span>
