@@ -31,6 +31,7 @@ npm run dev
 | `/`              | Forside med utvalgte hytter               |
 | `/hytter`        | Oversikt over alle hytter                 |
 | `/hytter/[slug]` | Detaljside for én hytte, med fakta og kart |
+| `/bestill`       | Bestillingsskjema og handlekurv           |
 | `/om`            | Om prosjektet og gruppen                  |
 | `/faq`           | Ofte stilte spørsmål                      |
 | `/registrer`     | Registrer ny bruker                       |
@@ -41,13 +42,18 @@ npm run dev
 
 ```
 app/
-├── components/   Gjenbrukbare komponenter (Navbar, Footer, HytteKort, Kart)
+├── components/   Gjenbrukbare komponenter og tilstand (providere, skjemaer, kort)
 ├── data/         Hyttedata (hytter.json) og typer (hytter.ts)
 ├── hytter/       Hytteoversikt og detaljsider ([slug])
+├── bestill/      Bestillingsside med skjema og handlekurv
+├── logg-inn/     Innlogging
+├── registrer/    Registrering
+├── favoritter/   Lagrede hytter
 ├── om/           Om oss-side
 ├── faq/          FAQ-side
 ├── globals.css   Felles tema og gjenbrukbare CSS-klasser
 ├── layout.tsx    Felles oppsett med meny og bunntekst
+├── not-found.tsx 404-side
 └── page.tsx      Forsiden
 public/           Statiske filer
 ```
@@ -55,6 +61,30 @@ public/           Statiske filer
 ## Legge til en hytte
 
 Legg til et nytt objekt i [app/data/hytter.json](app/data/hytter.json). Typen `Hytte` i [app/data/hytter.ts](app/data/hytter.ts) viser hvilke felt hver hytte må ha. Siden for hytta blir laget automatisk ut fra `slug`.
+
+## Tilstand
+
+Appen har to delte tilstander, begge lagt ut med `useContext` i [app/layout.tsx](app/layout.tsx):
+
+| Provider              | Innhold                        | Lagring                              |
+| --------------------- | ------------------------------ | ------------------------------------ |
+| `AuthProvider`        | Innlogget bruker               | `localStorage`, overlever omlasting  |
+| `BestillingProvider`  | Handlekurven, én per bruker    | `localStorage`, overlever omlasting  |
+
+Bestillingssiden er bygd opp slik:
+
+- `Booking` er mor-komponenten. Den eier tilstanden til skjemaet og bestemmer
+  om skjemaet vises i det hele tatt (du må være innlogget).
+- `BestillingSkjema` eier ingenting selv – felter og `onChange`-funksjoner
+  kommer inn som props fra `Booking`.
+- `Handlekurv` henter listen fra `BestillingProvider` med `useBestilling()`.
+
+Prisen regnes ut som `prisPerNatt × netter × personer`.
+
+Kurvene ligger i `localStorage` under `turapp-kurv`, med e-post som nøkkel:
+`{ "epost": [reservasjon, ...] }`. Provideren leser dem med
+`useSyncExternalStore`, på samme måte som `AuthProvider` og `useFavoritter`.
+Derfor må `BestillingProvider` ligge inne i `AuthProvider` i layouten.
 
 ## Kart
 
