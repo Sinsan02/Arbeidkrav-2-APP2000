@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { finnHytte, hytter } from "../data/hytter";
+import { useHytter } from "../lib/useHytter";
 import { useAuth } from "./AuthProvider";
 import BestillingSkjema from "./BestillingSkjema";
 import { useBestilling } from "./BestillingProvider";
@@ -11,6 +11,7 @@ import Handlekurv from "./Handlekurv";
 export default function Booking({ startSlug }: { startSlug: string }) {
   const { bruker } = useAuth();
   const { leggTil } = useBestilling();
+  const { hytter, laster, feil } = useHytter();
 
   const [slug, setSlug] = useState(startSlug);
   const [startdato, setStartdato] = useState("");
@@ -34,13 +35,33 @@ export default function Booking({ startSlug }: { startSlug: string }) {
     );
   }
 
-  // Slug-en kommer fra nedtrekkslista, så hytta finnes alltid.
-  const hytte = finnHytte(slug) ?? hytter[0];
+  if (laster) {
+    return <p className="mt-8 text-tekst-dempet">Laster hytter …</p>;
+  }
+
+  // Ukjent eller manglende slug i URL-en: bruk første hytte fra API-et.
+  const hytte = hytter.find((h) => h.slug === slug) ?? hytter[0];
+
+  if (feil || !hytte) {
+    return (
+      <p role="alert" className="mt-8 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+        {feil || "Fant ingen hytter."}
+      </p>
+    );
+  }
+
   const pris = hytte.prisPerNatt * netter * personer;
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    leggTil({ slug, startdato, netter, personer });
+    leggTil({
+      slug: hytte.slug,
+      navn: hytte.navn,
+      prisPerNatt: hytte.prisPerNatt,
+      startdato,
+      netter,
+      personer,
+    });
     setMelding(`${hytte.navn} ble lagt i handlekurven.`);
   }
 
@@ -48,7 +69,8 @@ export default function Booking({ startSlug }: { startSlug: string }) {
     <div className="mt-8 grid items-start gap-8 lg:grid-cols-[3fr_2fr]">
       <div>
         <BestillingSkjema
-          slug={slug}
+          hytter={hytter}
+          slug={hytte.slug}
           startdato={startdato}
           netter={netter}
           personer={personer}

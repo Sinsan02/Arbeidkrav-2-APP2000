@@ -1,8 +1,9 @@
 "use client";
 
-import { hytter } from "../data/hytter";
+import type { Hytte } from "../data/hytter";
 
 type BestillingSkjemaProps = {
+  hytter: Hytte[];
   slug: string;
   startdato: string;
   netter: number;
@@ -17,6 +18,7 @@ type BestillingSkjemaProps = {
 };
 
 export default function BestillingSkjema({
+  hytter,
   slug,
   startdato,
   netter,

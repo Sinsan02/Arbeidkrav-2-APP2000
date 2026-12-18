@@ -1,6 +1,5 @@
 import Link from "next/link";
-import HytteKort from "./components/HytteKort";
-import { hytter } from "./data/hytter";
+import HytteListe from "./components/HytteListe";
 
 export default function Home() {
   return (
@@ -28,11 +27,7 @@ export default function Home() {
 
       <section className="side pt-4">
         <h2 className="undertittel mb-6 text-2xl">Utvalgte hytter</h2>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {hytter.map((hytte) => (
-            <HytteKort key={hytte.slug} hytte={hytte} />
-          ))}
-        </div>
+        <HytteListe antall={3} className="" />
       </section>
     </main>
   );

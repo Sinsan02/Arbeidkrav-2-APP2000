@@ -1,4 +1,5 @@
-import hytteData from "./hytter.json";
+// Typene for hyttedata. Selve dataene kommer nå fra API-et (MySQL),
+// se app/lib/api.ts og app/lib/useHytter.ts.
 
 export type Koordinater = {
   lat: number;
@@ -17,10 +18,3 @@ export type Hytte = {
   fasiliteter: string[];
   koordinater: Koordinater;
 };
-
-// Selve dataene ligger i hytter.json. TypeScript sjekker at de passer typen.
-export const hytter: Hytte[] = hytteData;
-
-export function finnHytte(slug: string): Hytte | undefined {
-  return hytter.find((hytte) => hytte.slug === slug);
-}

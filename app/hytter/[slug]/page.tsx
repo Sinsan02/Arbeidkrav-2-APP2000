@@ -3,25 +3,23 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import FavorittKnapp from "../../components/FavorittKnapp";
 import Kart from "../../components/Kart";
-import { finnHytte, hytter } from "../../data/hytter";
+import { hentHytte } from "../../lib/api";
 
 type Props = {
   params: Promise<{ slug: string }>;
 };
 
-export function generateStaticParams() {
-  return hytter.map((hytte) => ({ slug: hytte.slug }));
-}
-
+// Serverkomponent: hytta hentes fra API-et på tjeneren før siden sendes.
+// fetch caches ikke som standard, så siden viser alltid det som står i databasen.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const hytte = finnHytte(slug);
+  const hytte = await hentHytte(slug);
   return { title: hytte ? `${hytte.navn} – Tur-appen` : "Fant ikke hytta" };
 }
 
 export default async function HyttePage({ params }: Props) {
   const { slug } = await params;
-  const hytte = finnHytte(slug);
+  const hytte = await hentHytte(slug);
 
   if (!hytte) {
     notFound();
