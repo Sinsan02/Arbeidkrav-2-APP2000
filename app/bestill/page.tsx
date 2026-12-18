@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Booking from "../components/Booking";
-import { finnHytte, hytter } from "../data/hytter";
 
 export const metadata: Metadata = {
   title: "Bestill – Tur-appen",
@@ -8,8 +7,8 @@ export const metadata: Metadata = {
 
 export default async function Bestill(props: PageProps<"/bestill">) {
   const { hytte } = await props.searchParams;
-  const startSlug =
-    typeof hytte === "string" && finnHytte(hytte) ? hytte : hytter[0].slug;
+  // Booking sjekker slug-en mot hyttene fra API-et, og faller tilbake til den første.
+  const startSlug = typeof hytte === "string" ? hytte : "";
 
   return (
     <main className="side">

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useBestilling } from "./BestillingProvider";
 
 // Formatert for hånd, siden Date tolker "2026-10-25" som UTC.
@@ -9,12 +10,33 @@ function norskDato(iso: string) {
 }
 
 export default function Handlekurv() {
-  const { reservasjoner, totalpris, fjern, tomKurv } = useBestilling();
+  const { reservasjoner, totalpris, fjern, tomKurv, fullfor } = useBestilling();
+  const [sender, setSender] = useState(false);
+  const [feil, setFeil] = useState("");
+  const [kvittering, setKvittering] = useState<number | null>(null);
+
+  // En hendelse (klikk), ikke en effekt: bestillingen lagres fordi brukeren ba om det.
+  async function handleFullfor() {
+    setSender(true); // knappen er av mens kallet pågår, så dobbeltklikk gir ikke to bestillinger
+    setFeil("");
+    try {
+      setKvittering(await fullfor());
+    } catch (e) {
+      setFeil(e instanceof Error ? e.message : "Noe gikk galt.");
+    } finally {
+      setSender(false);
+    }
+  }
 
   if (reservasjoner.length === 0) {
     return (
       <div className="kort p-6">
         <h2 className="undertittel">Handlekurv</h2>
+        {kvittering !== null && (
+          <p role="status" className="mt-3 rounded-lg bg-skog-50 px-4 py-3 text-sm text-skog-800">
+            Takk! Bestilling nr. {kvittering} er lagret.
+          </p>
+        )}
         <p className="mt-2 text-tekst-dempet">
           Handlekurven er tom. Velg en hytte og antall netter for å komme i gang.
         </p>
@@ -65,6 +87,21 @@ export default function Handlekurv() {
           {totalpris.toLocaleString("nb-NO")} kr
         </span>
       </div>
+
+      {feil && (
+        <p role="alert" className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+          {feil}
+        </p>
+      )}
+
+      <button
+        type="button"
+        onClick={handleFullfor}
+        disabled={sender}
+        className="knapp mt-4 w-full justify-center disabled:opacity-60"
+      >
+        {sender ? "Sender bestilling …" : "Fullfør bestilling"}
+      </button>
     </div>
   );
 }

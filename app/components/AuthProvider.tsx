@@ -1,24 +1,16 @@
 "use client";
 
 import { createContext, useContext, useSyncExternalStore } from "react";
+import * as api from "../lib/api";
+import type { Bruker } from "../lib/api";
 
-// Alt lagres i nettleseren (localStorage). Ingen server er involvert, så dette
-// er kun ment for demo – passordene hashes, men kan fortsatt leses av alle som
-// har tilgang til nettleseren.
-const BRUKERE_NOKKEL = "turapp-brukere";
+export type { Bruker };
+
+// Brukerne ligger nå i MySQL (tabellen Bruker) og sjekkes av API-et.
+// I localStorage lagrer vi bare HVEM som er innlogget ({ navn, epost }).
+// Det er sesjonstilstand i klienten, og passer med at API-et er tilstandsløst.
 const INNLOGGET_NOKKEL = "turapp-innlogget";
 const ENDRING_EVENT = "turapp-auth-endret";
-
-type LagretBruker = {
-  navn: string;
-  epost: string;
-  passordHash: string;
-};
-
-export type Bruker = {
-  navn: string;
-  epost: string;
-};
 
 type AuthContextType = {
   bruker: Bruker | null;
@@ -29,14 +21,8 @@ type AuthContextType = {
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
-function hentBrukere(): LagretBruker[] {
-  try {
-    return JSON.parse(localStorage.getItem(BRUKERE_NOKKEL) ?? "[]");
-  } catch {
-    return [];
-  }
-}
-
+// SHA-256 i nettleseren, slik at passordet aldri sendes i klartekst til API-et.
+// (Leksjon 10: bytt til bcrypt på tjenersiden.)
 async function hashPassord(passord: string): Promise<string> {
   const data = new TextEncoder().encode(passord);
   const hash = await crypto.subtle.digest("SHA-256", data);
@@ -45,9 +31,19 @@ async function hashPassord(passord: string): Promise<string> {
     .join("");
 }
 
-function settInnlogget(epost: string | null) {
-  if (epost) {
-    localStorage.setItem(INNLOGGET_NOKKEL, epost);
+function lesBruker(raa: string | null): Bruker | null {
+  if (!raa) return null;
+  try {
+    const b = JSON.parse(raa);
+    return typeof b?.navn === "string" && typeof b?.epost === "string" ? b : null;
+  } catch {
+    return null; // f.eks. gammelt format fra før API-et
+  }
+}
+
+function settInnlogget(bruker: Bruker | null) {
+  if (bruker) {
+    localStorage.setItem(INNLOGGET_NOKKEL, JSON.stringify(bruker));
   } else {
     localStorage.removeItem(INNLOGGET_NOKKEL);
   }
@@ -65,39 +61,21 @@ function abonner(callback: () => void) {
 }
 
 export default function AuthProvider({ children }: { children: React.ReactNode }) {
-  const innloggetEpost = useSyncExternalStore(
+  const raa = useSyncExternalStore(
     abonner,
     () => localStorage.getItem(INNLOGGET_NOKKEL),
     () => null,
   );
-
-  const lagret = innloggetEpost
-    ? hentBrukere().find((b) => b.epost === innloggetEpost)
-    : undefined;
-  const bruker = lagret ? { navn: lagret.navn, epost: lagret.epost } : null;
+  const bruker = lesBruker(raa);
 
   async function registrer(navn: string, epost: string, passord: string) {
-    const brukere = hentBrukere();
-    const normalisertEpost = epost.trim().toLowerCase();
-    if (brukere.some((b) => b.epost === normalisertEpost)) {
-      throw new Error("Det finnes allerede en bruker med denne e-posten.");
-    }
-    brukere.push({
-      navn: navn.trim(),
-      epost: normalisertEpost,
-      passordHash: await hashPassord(passord),
-    });
-    localStorage.setItem(BRUKERE_NOKKEL, JSON.stringify(brukere));
-    settInnlogget(normalisertEpost);
+    const ny = await api.registrer(navn.trim(), epost.trim().toLowerCase(), await hashPassord(passord));
+    settInnlogget(ny);
   }
 
   async function loggInn(epost: string, passord: string) {
-    const normalisertEpost = epost.trim().toLowerCase();
-    const funnet = hentBrukere().find((b) => b.epost === normalisertEpost);
-    if (!funnet || funnet.passordHash !== (await hashPassord(passord))) {
-      throw new Error("Feil e-post eller passord.");
-    }
-    settInnlogget(normalisertEpost);
+    const funnet = await api.loggInn(epost.trim().toLowerCase(), await hashPassord(passord));
+    settInnlogget(funnet);
   }
 
   function loggUt() {
